@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team 14 - To-Do List</title>
+<style>
+  *{box-sizing:border-box;font-family:Arial,sans-serif}
+  body{margin:0;background:#f0f4f8;display:flex;justify-content:center;padding:20px}
+  .box{background:white;width:100%;max-width:480px;padding:25px;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,0.1)}
+  h1{text-align:center;color:#0a7a42;margin:0}
+  p.sub{text-align:center;color:#555;font-size:14px}
+  input{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
+  button{width:100%;padding:12px;background:#0a7a42;color:white;border:none;border-radius:8px;font-size:16px;cursor:pointer;margin-top:8px}
+  button.blue{background:#0b5ed7}
+  button.grey{background:#6c757d}
+  .task{display:flex;justify-content:space-between;align-items:center;background:#f8f9fa;padding:10px;border-radius:8px;margin:8px 0}
+  .done{text-decoration:line-through;color:green}
+  .small{font-size:13px;color:#555;text-align:center}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Team 14</h1>
+  <p class="sub">ATF Warmup - To-Do List App</p>
+
+  <!-- LOGIN / SIGNUP -->
+  <div id="auth">
+    <h2 id="authTitle">Create Account</h2>
+    <input id="name" placeholder="Full Name">
+    <input id="email" placeholder="Email" type="email">
+    <input id="password" placeholder="Password" type="password">
+    <button onclick="signup()">Create Account</button>
+    <button class="blue" onclick="login()">Login</button>
+    <p class="small">Sign Up don sabon Account. Login don tsohon Account.</p>
+  </div>
+
+  <!-- TODO -->
+  <div id="app" class="hidden">
+    <p id="welcome"></p>
+    <input id="taskInput" placeholder="Rubuta aiki... misali: Buy poultry feed">
+    <button onclick="addTask()">Add Task</button>
+    <div id="tasks"></div>
+    <button class="grey" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<script>
+let currentUser = null;
+
+function getUsers(){ return JSON.parse(localStorage.getItem('users')||'{}'); }
+function saveUsers(u){ localStorage.setItem('users', JSON.stringify(u)); }
+function getTasks(){ return JSON.parse(localStorage.getItem('tasks_'+currentUser)||'[]'); }
+function saveTasks(t){ localStorage.setItem('tasks_'+currentUser, JSON.stringify(t)); }
+
+function signup(){
+  let name=document.getElementById('name').value;
+  let email=document.getElementById('email').value;
+  let pass=document.getElementById('password').value;
+  if(!name||!email||!pass){ alert('Cika duka wurare'); return; }
+  let users=getUsers();
+  if(users[email]){ alert('Wannan Email yana da Account, yi Login'); return; }
+  users[email]={name:name,pass:pass};
+  saveUsers(users);
+  alert('Account an bude! Yanzu yi Login');
+}
+
+function login(){
+  let email=document.getElementById('email').value;
+  let pass=document.getElementById('password').value;
+  let users=getUsers();
+  if(users[email] && users[email].pass===pass){
+    currentUser=email;
+    document.getElementById('auth').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    document.getElementById('welcome').innerText='Sannu, '+users[email].name;
+    render();
+  } else { alert('Email ko Password ba daidai ba'); }
+}
+
+function addTask(){
+  let v=document.getElementById('taskInput').value;
+  if(!v) return;
+  let t=getTasks(); t.push({text:v,done:false}); saveTasks(t);
+  document.getElementById('taskInput').value=''; render();
+}
+
+function toggle(i){
+  let t=getTasks(); t[i].done=!t[i].done; saveTasks(t); render();
+}
+
+function delTask(i){
+  let t=getTasks(); t.splice(i,1); saveTasks(t); render();
+}
+
+function render(){
+  let t=getTasks(); let div=document.getElementById('tasks'); div.innerHTML='';
+  t.forEach((task,i)=>{
+    div.innerHTML+=`<div class="task"><span class="${task.done?'done':''}">${task.text}</span><span><button style="width:auto;padding:5px 10px;background:${task.done?'#6c757d':'#0a7a42'}" onclick="toggle(${i})">${task.done?'Undo':'Done'}</button> <button style="width:auto;padding:5px 10px;background:red" onclick="delTask(${i})">X</button></span></div>`;
+  });
+}
+
+function logout(){ location.reload(); }
+</script>
+</body>
+</html>
